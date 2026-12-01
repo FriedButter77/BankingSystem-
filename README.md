@@ -1,2 +1,1 @@
-Hernandez, Bianca
-Tacujan, Vincent
+Hernandez, Bianca & Tacujan, Vincent
