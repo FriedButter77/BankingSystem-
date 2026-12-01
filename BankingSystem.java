@@ -1,83 +1,162 @@
+import java.math.BigDecimal;
 import java.util.Scanner;
+
+class BankAccount {
+    private String accountName;
+    private BigDecimal balance;
+
+    public BankAccount(String accountName, BigDecimal balance) {
+        if (accountName == null || accountName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Account name cannot be empty.");
+        }
+
+        if (balance == null || balance.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Initial balance cannot be negative.");
+        }
+
+        this.accountName = accountName.trim();
+        this.balance = balance;
+    }
+
+    public String getAccountName() {
+        return accountName;
+    }
+
+    public boolean setAccountName(String accountName) {
+        if (accountName == null || accountName.trim().isEmpty()) {
+            return false;
+        }
+
+        this.accountName = accountName.trim();
+        return true;
+    }
+
+    public BigDecimal getBalance() {
+        return balance;
+    }
+
+    public boolean deposit(BigDecimal amount) {
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            return false;
+        }
+
+        balance = balance.add(amount);
+        return true;
+    }
+
+    public boolean withdraw(BigDecimal amount) {
+        if (amount == null ||
+            amount.compareTo(BigDecimal.ZERO) <= 0 ||
+            amount.compareTo(balance) > 0) {
+            return false;
+        }
+
+        balance = balance.subtract(amount);
+        return true;
+    }
+}
 
 public class BankingSystem {
 
-    static String accountName = "John";
-    static double balance = 1000;
-
-    public static void deposit(double a) {
-
-        balance = balance + a;
-
-        System.out.println("Deposit successful!");
-        System.out.println("New Balance: " + balance);
-    }
-
-    public static void withdraw(double a) {
-
-        if (a <= balance) {
-
-            balance = balance - a;
-
-            System.out.println("Withdrawal successful!");
-            System.out.println("New Balance: " + balance);
-
-        } else {
-            System.out.println("Insufficient balance.");
-        }
-    }
-
-    public static void display() {
-
-        System.out.println("Account Name: " + accountName);
-        System.out.println("Balance: " + balance);
-    }
-
     public static void main(String[] args) {
 
-        Scanner sc = new Scanner(System.in);
+        try (Scanner sc = new Scanner(System.in)) {
 
-        int choice = 0;
+            BankAccount account = new BankAccount(
+                "John",
+                new BigDecimal("1000")
+            );
 
-        do {
+            int choice = 0;
 
-            System.out.println("\n===== BANKING SYSTEM =====");
-            System.out.println("1. Display Account");
-            System.out.println("2. Deposit");
-            System.out.println("3. Withdraw");
-            System.out.println("4. Exit");
+            do {
+                System.out.println("\n===== BANKING SYSTEM =====");
+                System.out.println("1. Display Account");
+                System.out.println("2. Deposit");
+                System.out.println("3. Withdraw");
+                System.out.println("4. Change Account Name");
+                System.out.println("5. Exit");
 
-            System.out.print("Enter choice: ");
-            choice = sc.nextInt();
+                System.out.print("Enter choice: ");
 
-            if (choice == 1) {
+                try {
+                    choice = Integer.parseInt(sc.nextLine().trim());
+                } catch (NumberFormatException e) {
+                    System.out.println("Invalid input. Please enter a valid menu number.");
+                    continue;
+                }
 
-                display();
+                if (choice == 1) {
 
-            } else if (choice == 2) {
+                    System.out.println("Account Name: " + account.getAccountName());
+                    System.out.println("Balance: " + account.getBalance().toPlainString());
 
-                System.out.print("Enter amount: ");
-                double amount = sc.nextDouble();
+                } else if (choice == 2) {
 
-                deposit(amount);
+                    System.out.print("Enter deposit amount: ");
 
-            } else if (choice == 3) {
+                    try {
+                        BigDecimal amount = new BigDecimal(sc.nextLine().trim());
 
-                System.out.print("Enter amount: ");
-                double amount = sc.nextDouble();
+                        if (account.deposit(amount)) {
+                            System.out.println("Deposit successful!");
+                            System.out.println("New Balance: "
+                                + account.getBalance().toPlainString());
+                        } else {
+                            System.out.println("Invalid amount. Deposit must be greater than 0.");
+                        }
 
-                withdraw(amount);
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid amount. Please enter a valid number.");
+                    }
 
-            } else if (choice == 4) {
+                } else if (choice == 3) {
 
-                System.out.println("Thank you for banking!");
+                    System.out.print("Enter withdrawal amount: ");
 
-            } else {
+                    try {
+                        BigDecimal amount = new BigDecimal(sc.nextLine().trim());
 
-                System.out.println("Invalid choice.");
-            }
+                        if (amount.compareTo(BigDecimal.ZERO) <= 0) {
+                            System.out.println("Invalid amount. Withdrawal must be greater than 0.");
 
-        } while (choice != 4);
+                        } else if (account.withdraw(amount)) {
+                            System.out.println("Withdrawal successful!");
+                            System.out.println("New Balance: "
+                                + account.getBalance().toPlainString());
 
+                        } else {
+                            System.out.println("Insufficient balance. Available balance: "
+                                + account.getBalance().toPlainString());
+                        }
+
+                    } catch (NumberFormatException e) {
+                        System.out.println("Invalid amount. Please enter a valid number.");
+                    }
+
+                } else if (choice == 4) {
+
+                    System.out.print("Enter new account name: ");
+                    String newName = sc.nextLine();
+
+                    if (account.setAccountName(newName)) {
+                        System.out.println("Account name successfully updated!");
+                        System.out.println("New Account Name: " + account.getAccountName());
+                    } else {
+                        System.out.println("Invalid name. Account name cannot be empty.");
+                    }
+
+                } else if (choice == 5) {
+
+                    System.out.println("Thank you for banking!");
+
+                } else {
+
+                    System.out.println("Invalid choice.");
+
+                }
+
+            } while (choice != 5);
+        }
     }
 }
